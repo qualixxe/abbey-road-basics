@@ -1,0 +1,6 @@
+{
+  "appId": "com.beatles.abbeybasics",
+  "appName": "Abbey Road Basics",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
