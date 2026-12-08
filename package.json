@@ -1,0 +1,11 @@
+{
+  "name": "abbey-road-basics",
+  "version": "1.0.0",
+  "description": "Pseudo-3D horror quiz game inspired by Baldi and The Beatles",
+  "main": "index.js",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
