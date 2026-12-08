@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Abbey Road Basics</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Courier New', monospace; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  
+  #hud { position: absolute; top: 12px; left: 12px; color: #ffeb3b; font-size: 18px; font-weight: bold; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  #msg { position: absolute; top: 45px; left: 12px; color: #ff5252; font-size: 15px; font-weight: bold; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+
+  .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
+  .pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 6px; pointer-events: auto; }
+  .btn { background: rgba(255, 255, 255, 0.2); border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 10px; color: #fff; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .btn:active { background: rgba(255, 235, 59, 0.5); }
+
+  #quiz-modal, #end-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.88); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff; text-align: center; z-index: 10; }
+  .quiz-box { background: #1a237e; border: 4px solid #ffeb3b; padding: 20px; border-radius: 8px; max-width: 420px; width: 100%; }
+  .quiz-title { color: #ffeb3b; font-size: 20px; margin-bottom: 10px; font-weight: bold; }
+  .quiz-q { font-size: 16px; margin-bottom: 16px; min-height: 44px; }
+  .ans-btn { display: block; width: 100%; padding: 12px; margin: 8px 0; background: #283593; border: 2px solid #fff; color: #fff; font-size: 15px; font-family: inherit; cursor: pointer; }
+  .ans-btn:active { background: #ffeb3b; color: #000; }
+  .glitch { color: #ff1744; animation: shake 0.1s infinite; }
+  @keyframes shake { 0% { transform: translate(2px, -1px); } 50% { transform: translate(-2px, 1px); } 100% { transform: translate(1px, 2px); } }
+</style>
+</head>
+<body>
+
+<canvas id="screen"></canvas>
+<div id="hud">Пластинки: <span id="score">0</span> / 5</div>
+<div id="msg">Собери все 5 золотых пластинок в студии Abbey Road!</div>
+
+<div class="controls">
+  <div class="pad">
+    <div></div><div class="btn" data-key="up">▲</div><div></div>
+    <div class="btn" data-key="left">◀</div><div class="btn" data-key="down">▼</div><div class="btn" data-key="right">▶</div>
+  </div>
+  <div class="pad" style="grid-template-columns: 75px; grid-template-rows: 75px; align-self: end;">
+    <div class="btn" data-key="run" style="font-size: 14px; border-color: #ffeb3b;">БЕГ</div>
+  </div>
+</div>
+
+<div id="quiz-modal">
+  <div class="quiz-box">
+    <div class="quiz-title" id="quiz-header">ВИКТОРИНА ABBEY ROAD (1/3)</div>
+    <div class="quiz-q" id="quiz-question">Вопрос</div>
+    <div id="quiz-options"></div>
+  </div>
+</div>
+
+<div id="end-modal">
+  <div class="quiz-box" style="border-color: #ff1744;">
+    <div class="quiz-title" id="end-title" style="font-size: 26px;">ИГРА ОКОНЧЕНА</div>
+    <p id="end-desc">Джон догнал тебя за фальшивую ноту!</p>
+    <button class="ans-btn" onclick="location.reload()">НАЧАТЬ ЗАНОВО</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+const W = 320, H = 200;
+canvas.width = W; canvas.height = H;
+
+const map = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
+  [1,0,2,2,0,0,2,0,2,2,2,0,2,2,0,1],
+  [1,0,2,0,0,0,0,0,0,0,2,0,0,2,0,1],
+  [1,0,0,0,2,2,2,2,0,0,0,0,0,0,0,1],
+  [1,0,2,0,0,0,0,2,0,2,2,2,2,2,0,1],
+  [1,0,2,0,2,0,0,0,0,0,0,0,0,2,0,1],
+  [1,0,0,0,2,0,2,2,2,0,2,2,0,0,0,1],
+  [1,0,2,2,2,0,0,0,2,0,0,2,0,2,0,1],
+  [1,0,0,0,0,0,2,0,0,0,0,0,0,2,0,3],
+  [1,0,0,2,0,0,2,0,0,2,2,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+const player = { x: 1.5, y: 1.5, dir: 0, speed: 0.045, rotSpeed: 0.045 };
+const keys = { up: false, down: false, left: false, right: false, run: false };
+
+let sprites = [
+  { x: 3.5, y: 3.5, type: 'record', active: true },
+  { x: 14.5, y: 1.5, type: 'record', active: true },
+  { x: 6.5, y: 6.5, type: 'record', active: true },
+  { x: 1.5, y: 10.5, type: 'record', active: true },
+  { x: 12.5, y: 8.5, type: 'record', active: true },
+  { x: 13.5, y: 10.5, type: 'chaser', active: true }
+];
+
+let score = 0;
+let angryLevel = 0;
+let gamePaused = false;
+let gameOver = false;
+
+function createTextures() {
+  const tex = {};
+  
+  const w1 = document.createElement('canvas'); w1.width = 64; w1.height = 64;
+  const c1 = w1.getContext('2d');
+  c1.fillStyle = '#4e342e'; c1.fillRect(0,0,64,64);
+  c1.fillStyle = '#6d4c41';
+  for(let y=0; y<64; y+=16) {
+    let off = (y/16)%2 === 0 ? 0 : 16;
+    for(let x=-16; x<64; x+=32) c1.fillRect(x+off+1, y+1, 30, 14);
+  }
+  tex[1] = c1.getImageData(0,0,64,64).data;
+
+  const w2 = document.createElement('canvas'); w2.width = 64; w2.height = 64;
+  const c2 = w2.getContext('2d');
+  c2.fillStyle = '#1565c0'; c2.fillRect(0,0,64,64);
+  c2.fillStyle = '#0d47a1';
+  for(let y=4; y<64; y+=8) for(let x=4; x<64; x+=8) c2.fillRect(x,y,4,4);
+  c2.strokeStyle = '#ffeb3b'; c2.lineWidth = 2; c2.strokeRect(2,2,60,60);
+  tex[2] = c2.getImageData(0,0,64,64).data;
+
+  const w3 = document.createElement('canvas'); w3.width = 64; w3.height = 64;
+  const c3 = w3.getContext('2d');
+  c3.fillStyle = '#2e7d32'; c3.fillRect(0,0,64,64);
+  c3.fillStyle = '#fff'; c3.font = 'bold 14px monospace'; c3.fillText('EXIT', 14, 36);
+  tex[3] = c3.getImageData(0,0,64,64).data;
+
+  const spRec = document.createElement('canvas'); spRec.width = 64; spRec.height = 64;
+  const cr = spRec.getContext('2d');
+  cr.beginPath(); cr.arc(32, 32, 24, 0, Math.PI*2); cr.fillStyle = '#ffd600'; cr.fill();
+  cr.lineWidth = 3; cr.strokeStyle = '#ff6f00'; cr.stroke();
+  cr.beginPath(); cr.arc(32, 32, 8, 0, Math.PI*2); cr.fillStyle = '#d50000'; cr.fill();
+  cr.beginPath(); cr.arc(32, 32, 3, 0, Math.PI*2); cr.fillStyle = '#000'; cr.fill();
+  tex.record = spRec;
+
+  const spCh = document.createElement('canvas'); spCh.width = 64; spCh.height = 64;
+  const cc = spCh.getContext('2d');
+  cc.fillStyle = '#212121'; cc.fillRect(18, 28, 28, 34);
+  cc.fillStyle = '#3e2723'; cc.fillRect(16, 6, 32, 26);
+  cc.fillStyle = '#ffccbc'; cc.fillRect(21, 10, 22, 18);
+  cc.strokeStyle = '#000'; cc.lineWidth = 2;
+  cc.beginPath(); cc.arc(27, 18, 4, 0, Math.PI*2); cc.stroke();
+  cc.beginPath(); cc.arc(37, 18, 4, 0, Math.PI*2); cc.stroke();
+  cc.beginPath(); cc.moveTo(31, 18); cc.lineTo(33, 18); cc.stroke();
+  cc.fillStyle = '#b71c1c'; cc.fillRect(27, 24, 10, 2);
+  cc.fillStyle = '#ff8f00'; cc.fillRect(10, 36, 44, 6);
+  tex.chaser = spCh;
+
+  return tex;
+}
+const textures = createTextures();
+
+document.querySelectorAll('.btn').forEach(btn => {
+  const k = btn.dataset.key;
+  btn.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
+  btn.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
+});
+
+const questionsBank = [
+  { q: "На какой улице в Лондоне находится знаменитый пешеходный переход?", a: ["Abbey Road", "Penny Lane", "Baker Street"], ok: 0 },
+  { q: "Какого цвета была подводная лодка в песне 1966 года?", a: ["Синяя", "Желтая", "Красная"], ok: 1 },
+  { q: "Кто играл на ударных в основном составе The Beatles?", a: ["Пит Бест", "Ринго Старр", "Джордж Мартин"], ok: 1 },
+  { q: "Продолжите строчку: 'All you need is...'", a: ["Money", "Love", "Rock"], ok: 1 },
+  { q: "Из какого города родом участники The Beatles?", a: ["Манчестер", "Лондон", "Ливерпуль"], ok: 2 }
+];
+
+let quizStep = 0;
+function startQuiz() {
+  gamePaused = true;
+  quizStep = 1;
+  document.getElementById('quiz-modal').style.display = 'flex';
+  renderQuizStep();
+}
+
+function renderQuizStep() {
+  const header = document.getElementById('quiz-header');
+  const qEl = document.getElementById('quiz-question');
+  const optsEl = document.getElementById('quiz-options');
+  optsEl.innerHTML = '';
+
+  if (quizStep < 3) {
+    header.classList.remove('glitch');
+    header.textContent = `ПЛАСТИНКА: ВОПРОС ${quizStep} / 3`;
+    const item = questionsBank[Math.floor(Math.random() * questionsBank.length)];
+    qEl.textContent = item.q;
+    item.a.forEach((ans, idx) => {
+      const b = document.createElement('button');
+      b.className = 'ans-btn';
+      b.textContent = ans;
+      b.onclick = () => {
+        if (idx !== item.ok) {
+          angryLevel += 0.015;
+          showNotice("НЕВЕРНО! Джон ускорился!");
+        }
+        quizStep++;
+        renderQuizStep();
+      };
+      optsEl.appendChild(b);
+    });
+  } else {
+    header.classList.add('glitch');
+    header.textContent = "NUMBER NINE... NUMBER NINE...";
+    qEl.textContent = "СЛОЖИТЕ: Revolution 9 + █████ ÷ 0 = ???";
+    ["999999", "ОШИБКА", "HELP!"].forEach(txt => {
+      const b = document.createElement('button');
+      b.className = 'ans-btn glitch';
+      b.textContent = txt;
+      b.onclick = () => {
+        angryLevel += 0.022;
+        document.getElementById('quiz-modal').style.display = 'none';
+        gamePaused = false;
+        showNotice("ОШИБКА ЗАПИСИ! БЕГИ ОТ ДЖОНА!");
+      };
+      optsEl.appendChild(b);
+    });
+  }
+}
+
+function showNotice(text) {
+  document.getElementById('msg').textContent = text;
+}
+
+function triggerEnd(win) {
+  gameOver = true;
+  const modal = document.getElementById('end-modal');
+  const title = document.getElementById('end-title');
+  const desc = document.getElementById('end-desc');
+  modal.style.display = 'flex';
+  if (win) {
+    modal.querySelector('.quiz-box').style.borderColor = '#00e676';
+    title.textContent = "ПОБЕДА!";
+    title.style.color = "#00e676";
+    desc.textContent = "Ты собрал все 5 золотых пластинок и покинул студию Abbey Road!";
+  }
+}
+
+const zBuffer = new Array(W);
+
+function update() {
+  if (gamePaused || gameOver) return;
+
+  const moveStep = keys.run ? player.speed * 1.65 : player.speed;
+  if (keys.left) player.dir -= player.rotSpeed;
+  if (keys.right) player.dir += player.rotSpeed;
+
+  let nx = player.x, ny = player.y;
+  if (keys.up) { nx += Math.cos(player.dir) * moveStep; ny += Math.sin(player.dir) * moveStep; }
+  if (keys.down) { nx -= Math.cos(player.dir) * moveStep; ny -= Math.sin(player.dir) * moveStep; }
+
+  const cellX = Math.floor(nx), cellY = Math.floor(ny);
+  if (map[cellY] && map[cellY][cellX] === 3 && score >= 5) {
+    triggerEnd(true);
+    return;
+  }
+
+  if (map[Math.floor(player.y)][Math.floor(nx)] === 0) player.x = nx;
+  if (map[Math.floor(ny)][Math.floor(player.x)] === 0) player.y = ny;
+
+  sprites.forEach(sp => {
+    if (!sp.active) return;
+    const dx = player.x - sp.x;
+    const dy = player.y - sp.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (sp.type === 'record' && dist < 0.6) {
+      sp.active = false;
+      score++;
+      document.getElementById('score').textContent = score;
+      if (score === 5) showNotice("ВСЕ ПЛАСТИНКИ СОБРАНЫ! ИЩИ ЗЕЛЕНЫЙ ВЫХОД!");
+      startQuiz();
+    }
+
+    if (sp.type === 'chaser' && angryLevel > 0) {
+      const chaserSpeed = angryLevel;
+      const vx = (dx / dist) * chaserSpeed;
+      const vy = (dy / dist) * chaserSpeed;
+      if (map[Math.floor(sp.y)][Math.floor(sp.x + vx)] === 0) sp.x += vx;
+      if (map[Math.floor(sp.y + vy)][Math.floor(sp.x)] === 0) sp.y += vy;
+
+      if (dist < 0.45) triggerEnd(false);
+    }
+  });
+}
+
+function render() {
+  ctx.fillStyle = '#263238'; ctx.fillRect(0, 0, W, H / 2);
+  ctx.fillStyle = '#37474f'; ctx.fillRect(0, H / 2, W, H / 2);
+
+  const imgData = ctx.getImageData(0, 0, W, H);
+  const data = imgData.data;
+  const fov = Math.PI / 3;
+
+  for (let x = 0; x < W; x++) {
+    const rayAngle = (player.dir - fov / 2) + (x / W) * fov;
+    const rayDirX = Math.cos(rayAngle);
+    const rayDirY = Math.sin(rayAngle);
+
+    let mapX = Math.floor(player.x);
+    let mapY = Math.floor(player.y);
+    const deltaDistX = Math.abs(1 / rayDirX);
+    const deltaDistY = Math.abs(1 / rayDirY);
+
+    let stepX, stepY, sideDistX, sideDistY;
+    if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; }
+    else { stepX = 1; sideDistX = (mapX + 1.0 - player.x) * deltaDistX; }
+    if (rayDirY < 0) { stepY = -1; sideDistY = (player.y - mapY) * deltaDistY; }
+    else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
+
+    let hit = 0, side = 0;
+    while (hit === 0) {
+      if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
+      else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
+      if (map[mapY][mapX] > 0) hit = map[mapY][mapX];
+    }
+
+    const perpWallDist = side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY);
+    zBuffer[x] = perpWallDist;
+
+    const lineHeight = Math.floor(H / perpWallDist);
+    let drawStart = Math.max(0, Math.floor(-lineHeight / 2 + H / 2));
+    let drawEnd = Math.min(H - 1, Math.floor(lineHeight / 2 + H / 2));
+
+    let wallX = side === 0 ? player.y + perpWallDist * rayDirY : player.x + perpWallDist * rayDirX;
+    wallX -= Math.floor(wallX);
+    let texX = Math.floor(wallX * 64);
+
+    const tex = textures[hit];
+    const shade = side === 1 ? 0.75 : 1.0;
+
+    for (let y = drawStart; y < drawEnd; y++) {
+      const d = y - H / 2 + lineHeight / 2;
+      const texY = Math.floor((d * 64) / lineHeight) & 63;
+      const idx = (texY * 64 + texX) * 4;
+      const pIdx = (y * W + x) * 4;
+      data[pIdx] = tex[idx] * shade;
+      data[pIdx + 1] = tex[idx + 1] * shade;
+      data[pIdx + 2] = tex[idx + 2] * shade;
+      data[pIdx + 3] = 255;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  const visibleSprites = sprites.filter(s => s.active).map(s => {
+    const dx = s.x - player.x;
+    const dy = s.y - player.y;
+    return { ...s, dist: dx * dx + dy * dy, dx, dy };
+  }).sort((a, b) => b.dist - a.dist);
+
+  const dirX = Math.cos(player.dir), dirY = Math.sin(player.dir);
+  const planeX = -dirY * Math.tan(fov / 2), planeY = dirX * Math.tan(fov / 2);
+
+  visibleSprites.forEach(sp => {
+    const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+    const transformX = invDet * (dirY * sp.dx - dirX * sp.dy);
+    const transformY = invDet * (-planeY * sp.dx + planeX * sp.dy);
+
+    if (transformY <= 0.1) return;
+
+    const spriteScreenX = Math.floor((W / 2) * (1 + transformX / transformY));
+    const spriteSize = Math.abs(Math.floor(H / transformY));
+    const drawStartX = Math.floor(spriteScreenX - spriteSize / 2);
+    const drawStartY = Math.floor(H / 2 - spriteSize / 2);
+
+    const img = textures[sp.type];
+    for (let stripe = drawStartX; stripe < drawStartX + spriteSize; stripe++) {
+      if (stripe >= 0 && stripe < W && transformY < zBuffer[stripe]) {
+        const texX = Math.floor((stripe - drawStartX) * 64 / spriteSize);
+        ctx.drawImage(img, texX, 0, 1, 64, stripe, drawStartY, 1, spriteSize);
+      }
+    }
+  });
+}
+
+function loop() {
+  update();
+  render();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
