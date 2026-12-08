@@ -6,31 +6,41 @@
 <title>Abbey Road Basics</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Comic Sans MS', 'Courier New', sans-serif; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif; }
   canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 
-  #top-left { position: absolute; top: 10px; left: 14px; color: #000; background: rgba(255,255,255,0.8); padding: 4px 10px; border-radius: 6px; font-size: 20px; font-weight: bold; pointer-events: none; }
-  #msg { position: absolute; top: 48px; left: 14px; color: #ff1744; background: rgba(0,0,0,0.75); padding: 3px 8px; border-radius: 4px; font-size: 14px; font-weight: bold; pointer-events: none; }
+  /* Главное меню */
+  #main-menu { position: absolute; inset: 0; background: linear-gradient(135deg, #0d47a1 0%, #1a237e 50%, #000 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; color: #fff; text-align: center; padding: 20px; }
+  #main-menu h1 { font-size: 34px; color: #ffeb3b; text-shadow: 4px 4px 0 #d50000; margin: 0 0 8px 0; letter-spacing: 2px; }
+  #main-menu p { font-size: 14px; color: #bbdefb; max-width: 420px; margin: 0 0 22px 0; }
+  .menu-btn { background: #ffeb3b; color: #000; border: 4px solid #000; padding: 14px 36px; font-size: 22px; font-weight: bold; border-radius: 10px; margin: 8px; cursor: pointer; box-shadow: 4px 4px 0 #000; }
+  .menu-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+  .menu-btn.sec { background: #29b6f6; font-size: 15px; padding: 10px 22px; }
 
-  #inventory { position: absolute; top: 10px; right: 14px; display: flex; gap: 4px; pointer-events: none; }
-  .inv-slot { width: 42px; height: 42px; background: #fff; border: 3px solid #000; border-radius: 6px; }
-  .inv-slot.active { background: #ff1744; }
+  /* HUD в стиле Baldi's Basics */
+  #top-left { position: absolute; top: 10px; left: 12px; color: #000; background: rgba(255,255,255,0.82); padding: 4px 10px; border: 2px solid #000; border-radius: 6px; font-size: 18px; font-weight: bold; pointer-events: none; }
+  #msg { position: absolute; top: 46px; left: 12px; color: #ffeb3b; background: rgba(0,0,0,0.75); padding: 3px 8px; border-radius: 4px; font-size: 13px; font-weight: bold; pointer-events: none; max-width: 240px; }
 
-  #stamina-wrap { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: 210px; height: 28px; background: #00c853; border: 3px solid #004d40; border-radius: 14px; padding: 3px; pointer-events: none; }
-  #stamina-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff3d00, #ffea00, #00e676); border-radius: 10px; transition: width 0.05s; }
-  #stamina-text { position: absolute; inset: 0; text-align: center; line-height: 22px; font-size: 12px; font-weight: bold; color: #000; letter-spacing: 1px; }
+  /* Мини-карта в правом верхнем углу */
+  #minimap-wrap { position: absolute; top: 10px; right: 12px; border: 3px solid #000; background: rgba(0,0,0,0.65); border-radius: 6px; padding: 2px; pointer-events: none; }
+  #minimap { display: block; width: 108px; height: 108px; }
 
-  #stick-zone { position: absolute; bottom: 25px; left: 25px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.45); z-index: 5; }
-  #stick-knob { position: absolute; top: 40px; left: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,235,59,0.75); border: 2px solid #000; pointer-events: none; }
+  #stamina-wrap { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: 200px; height: 26px; background: #00c853; border: 3px solid #000; border-radius: 13px; padding: 3px; pointer-events: none; }
+  #stamina-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff3d00, #ffea00, #00e676); border-radius: 9px; }
+  #stamina-text { position: absolute; inset: 0; text-align: center; line-height: 20px; font-size: 11px; font-weight: bold; color: #000; letter-spacing: 1px; }
 
-  #run-btn { position: absolute; bottom: 35px; right: 25px; width: 74px; height: 74px; border-radius: 50%; background: rgba(255, 23, 68, 0.65); border: 3px solid #fff; color: #fff; font-weight: bold; font-size: 15px; display: flex; align-items: center; justify-content: center; z-index: 5; }
-  #run-btn:active { background: rgba(255, 235, 59, 0.9); color: #000; }
+  /* Управление */
+  #stick-zone { position: absolute; bottom: 24px; left: 24px; width: 126px; height: 126px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.5); z-index: 5; }
+  #stick-knob { position: absolute; top: 38px; left: 38px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,235,59,0.8); border: 2px solid #000; pointer-events: none; }
+  #run-btn { position: absolute; bottom: 32px; right: 24px; width: 72px; height: 72px; border-radius: 50%; background: rgba(213, 0, 0, 0.75); border: 3px solid #fff; color: #fff; font-weight: bold; font-size: 15px; display: flex; align-items: center; justify-content: center; z-index: 5; }
+  #run-btn:active { background: #ffeb3b; color: #000; }
 
-  #quiz-modal, #end-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.88); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff; text-align: center; z-index: 20; }
-  .quiz-box { background: #1a237e; border: 4px solid #ffeb3b; padding: 18px; border-radius: 8px; max-width: 420px; width: 100%; }
-  .quiz-title { color: #ffeb3b; font-size: 19px; margin-bottom: 10px; font-weight: bold; }
-  .quiz-q { font-size: 16px; margin-bottom: 14px; min-height: 40px; }
-  .ans-btn { display: block; width: 100%; padding: 11px; margin: 7px 0; background: #283593; border: 2px solid #fff; color: #fff; font-size: 15px; font-family: inherit; }
+  /* Викторина и финал */
+  #quiz-modal, #end-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.88); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 18px; color: #fff; text-align: center; z-index: 25; }
+  .quiz-box { background: #1a237e; border: 4px solid #ffeb3b; padding: 16px; border-radius: 10px; max-width: 430px; width: 100%; }
+  .quiz-title { color: #ffeb3b; font-size: 18px; margin-bottom: 8px; font-weight: bold; }
+  .quiz-q { font-size: 15px; margin-bottom: 12px; min-height: 38px; }
+  .ans-btn { display: block; width: 100%; padding: 10px; margin: 6px 0; background: #283593; border: 2px solid #fff; color: #fff; font-size: 14px; font-family: inherit; border-radius: 6px; }
   .ans-btn:active { background: #ffeb3b; color: #000; }
   .glitch { color: #ff1744; animation: shake 0.1s infinite; }
   @keyframes shake { 0% { transform: translate(2px, -1px); } 50% { transform: translate(-2px, 1px); } 100% { transform: translate(1px, 2px); } }
@@ -38,16 +48,19 @@
 </head>
 <body>
 
+<div id="main-menu">
+  <h1>ABBEY ROAD BASICS</h1>
+  <p>Собери 7 золотых пластинок в студии Abbey Road и сбеги через выход EXIT. Слева — стик ходьбы, справа — поворот камеры пальцем.</p>
+  <button class="menu-btn" id="start-btn">PLAY</button>
+  <button class="menu-btn sec" id="music-toggle">МУЗЫКА: ВКЛ</button>
+</div>
+
 <canvas id="screen"></canvas>
 
-<div id="top-left"><span id="score">0</span>/5 Records</div>
-<div id="msg">Собери 5 пластинок в комнатах студии Abbey Road!</div>
+<div id="top-left"><span id="score">0</span>/7 Records</div>
+<div id="msg">Найди 7 золотых пластинок в комнатах студии!</div>
 
-<div id="inventory">
-  <div class="inv-slot active"></div>
-  <div class="inv-slot"></div>
-  <div class="inv-slot"></div>
-</div>
+<div id="minimap-wrap"><canvas id="minimap" width="96" height="96"></canvas></div>
 
 <div id="stamina-wrap">
   <div id="stamina-bar"></div>
@@ -68,72 +81,192 @@
 <div id="end-modal">
   <div class="quiz-box" style="border-color: #ff1744;">
     <div class="quiz-title" id="end-title" style="font-size: 26px;">GAME OVER</div>
-    <p id="end-desc">Джон поймал тебя за фальшивую ноту!</p>
-    <button class="ans-btn" onclick="location.reload()">ЗАНОВО</button>
+    <p id="end-desc">Джон Леннон догнал тебя за фальшивую ноту!</p>
+    <button class="ans-btn" onclick="location.reload()">В ГЛАВНОЕ МЕНЮ</button>
   </div>
 </div>
 
 <script>
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
-const W = 320, H = 200;
-canvas.width = W; canvas.height = H;
+const miniCanvas = document.getElementById('minimap');
+const miniCtx = miniCanvas.getContext('2d');
 
+// Динамическое разрешение с правильными пропорциями экрана телефона
+let W = 360, H = 200;
+function resizeScreen() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  H = 220;
+  W = Math.max(240, Math.min(480, Math.round(H * aspect)));
+  canvas.width = W;
+  canvas.height = H;
+}
+window.addEventListener('resize', resizeScreen);
+resizeScreen();
+
+/*
+  Большая структурированная карта студии Abbey Road (24x24):
+  0 - пол коридора / комнаты
+  1 - белый кирпич
+  2 - синяя дверь в комнату
+  3 - желтая дверь EXIT
+  4 - стена с плакатом
+*/
 const map = [
-  [1,1,1,1,1,1,1,1,3,3,1,1,1,1,1,1,1,1],
-  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
-  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
-  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1],
-  [1,1,1,1,1,1,0,4,0,0,4,0,1,1,1,1,1,1],
-  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-  [1,1,1,1,1,1,0,4,0,0,4,0,1,1,1,1,1,1],
-  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1],
-  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
-  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
-  [1,1,1,1,1,1,0,4,0,0,4,0,1,1,1,1,1,1],
-  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-  [1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1],
-  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1],
-  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
-  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
-  [1,1,1,1,1,1,1,1,3,3,1,1,1,1,1,1,1,1]
+  [1,1,1,1,1,1,1,1,1,1,1,3,3,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,0,0,0,0,1,0,1,1,1,4,0,0,4,1,1,1,0,1,0,0,0,0,1],
+  [1,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,1,0,2,0,0,0,0,1],
+  [1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,1],
+  [1,1,1,1,1,1,0,1,1,1,2,1,1,2,1,1,1,0,1,1,1,1,1,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,1,1,2,1,0,1,4,1,1,0,0,1,1,4,1,0,1,2,1,1,0,1],
+  [1,0,1,0,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,1,0,1],
+  [1,0,1,0,0,1,0,1,0,0,2,0,0,2,0,0,1,0,1,0,0,1,0,1],
+  [1,0,1,0,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,1,0,1],
+  [3,0,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,1,1,1,1,0,3],
+  [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
+  [1,0,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,1,1,1,1,0,1],
+  [1,0,1,0,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,1,0,1],
+  [1,0,1,0,0,1,0,1,0,0,2,0,0,2,0,0,1,0,1,0,0,1,0,1],
+  [1,0,1,0,0,1,0,1,0,0,1,0,0,1,0,0,1,0,1,0,0,1,0,1],
+  [1,0,1,1,2,1,0,1,4,1,1,0,0,1,1,4,1,0,1,2,1,1,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,0,1,1,1,2,1,1,2,1,1,1,0,1,1,1,1,1,1],
+  [1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,1],
+  [1,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,1,0,2,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,3,3,1,1,1,1,1,1,1,1,1,1,1]
 ];
 
-const player = { x: 8.5, y: 15.5, dir: -Math.PI / 2, speed: 0.045, stamina: 100 };
+const player = { x: 11.5, y: 21.5, dir: -Math.PI / 2, speed: 0.048, stamina: 100 };
 
+// 7 золотых пластинок в разных комнатах + Джон Леннон в северном зале
 let sprites = [
   { x: 2.5, y: 2.5, type: 'record', active: true },
-  { x: 15.5, y: 2.5, type: 'record', active: true },
-  { x: 2.5, y: 9.5, type: 'record', active: true },
-  { x: 15.5, y: 9.5, type: 'record', active: true },
-  { x: 2.5, y: 15.5, type: 'record', active: true },
-  { x: 8.5, y: 1.5, type: 'chaser', active: true }
+  { x: 21.5, y: 2.5, type: 'record', active: true },
+  { x: 11.5, y: 3.5, type: 'record', active: true },
+  { x: 4.5, y: 9.5, type: 'record', active: true },
+  { x: 19.5, y: 9.5, type: 'record', active: true },
+  { x: 4.5, y: 15.5, type: 'record', active: true },
+  { x: 21.5, y: 21.5, type: 'record', active: true },
+  { x: 11.5, y: 1.5, type: 'chaser', active: true }
 ];
 
 let score = 0;
 let angryLevel = 0;
-let gamePaused = false;
+let gameStarted = false;
+let gamePaused = true;
 let gameOver = false;
+let musicEnabled = true;
 
-const sounds = {};
+// --- АУДИО И ФОНОВАЯ ИНСТРУМЕНТАЛЬНАЯ МУЗЫКА В СТИЛЕ THE BEATLES ---
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const customSounds = {};
 ['slap', 'pickup', 'wrong', 'door'].forEach(name => {
   const a = new Audio(`sounds/${name}.wav`);
-  a.preload = 'auto';
-  sounds[name] = a;
+  a.addEventListener('canplaythrough', () => { customSounds[name] = a; });
 });
 
 function playSound(name, volume = 1.0) {
-  if (sounds[name]) {
-    const clone = sounds[name].cloneNode();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (customSounds[name]) {
+    const clone = customSounds[name].cloneNode();
     clone.volume = Math.min(1, Math.max(0, volume));
     clone.play().catch(()=>{});
+    return;
+  }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.22 * volume, now);
+
+  if (name === 'slap') {
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+    osc.start(now); osc.stop(now + 0.11);
+  } else if (name === 'pickup') {
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now);
+    osc.frequency.setValueAtTime(659, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+    osc.start(now); osc.stop(now + 0.2);
+  } else if (name === 'wrong') {
+    osc.type = 'square'; osc.frequency.setValueAtTime(92, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+    osc.start(now); osc.stop(now + 0.45);
+  } else if (name === 'door') {
+    osc.type = 'sine'; osc.frequency.setValueAtTime(210, now);
+    osc.frequency.linearRampToValueAtTime(150, now + 0.15);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+    osc.start(now); osc.stop(now + 0.15);
   }
 }
 
+// Мягкая инструментальная мелодия (фортепианный тембр в стиле Let It Be / Hey Jude)
+const bgmNotes = [
+  [392.00, 0.45], [329.63, 0.45], [329.63, 0.9],  // G E E
+  [349.23, 0.45], [293.66, 0.45], [293.66, 0.9],  // F D D
+  [261.63, 0.45], [293.66, 0.45], [329.63, 0.45], [392.00, 0.45], [392.00, 0.9], // C D E G G
+  [440.00, 0.45], [440.00, 0.45], [392.00, 0.9],  // A A G
+  [329.63, 0.45], [392.00, 0.45], [440.00, 0.45], [523.25, 0.45], [493.88, 0.9], // E G A C B
+  [440.00, 0.45], [392.00, 0.45], [329.63, 0.9]   // A G E
+];
+let bgmIndex = 0;
+let bgmTimer = null;
+
+function scheduleBGM() {
+  if (!musicEnabled || !gameStarted || gameOver) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  const [freq, dur] = bgmNotes[bgmIndex];
+  bgmIndex = (bgmIndex + 1) % bgmNotes.length;
+
+  // При погоне темп ускоряется, а высота слегка расстраивается (эффект хоррора)
+  const tempoMult = angryLevel > 0 ? Math.max(0.55, 1 - angryLevel * 0.06) : 1.0;
+  const detune = angryLevel > 0 ? (Math.random() - 0.5) * angryLevel * 12 : 0;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  osc.detune.setValueAtTime(detune, audioCtx.currentTime);
+
+  const vol = angryLevel > 0 ? 0.035 : 0.055; // тихий инструментал на фоне
+  const now = audioCtx.currentTime;
+  const noteLen = dur * tempoMult;
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(vol, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + noteLen * 0.95);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + noteLen);
+
+  bgmTimer = setTimeout(scheduleBGM, noteLen * 1000);
+}
+
+// --- МЕНЮ ---
+document.getElementById('music-toggle').onclick = function() {
+  musicEnabled = !musicEnabled;
+  this.textContent = `МУЗЫКА: ${musicEnabled ? 'ВКЛ' : 'ВЫКЛ'}`;
+};
+
+document.getElementById('start-btn').onclick = function() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  document.getElementById('main-menu').style.display = 'none';
+  gameStarted = true;
+  gamePaused = false;
+  if (musicEnabled) scheduleBGM();
+};
+
+// --- ТЕКСТУРЫ И ДЕТАЛИЗИРОВАННЫЙ ДЖОН ЛЕННОН ---
 function createTextures() {
   const tex = {};
 
+  // 1: Белый кирпич
   const w1 = document.createElement('canvas'); w1.width = 64; w1.height = 64;
   const c1 = w1.getContext('2d');
   c1.fillStyle = '#cfd8dc'; c1.fillRect(0,0,64,64);
@@ -144,6 +277,7 @@ function createTextures() {
   }
   tex[1] = c1.getImageData(0,0,64,64).data;
 
+  // 2: Синяя студийная дверь
   const w2 = document.createElement('canvas'); w2.width = 64; w2.height = 64;
   const c2 = w2.getContext('2d');
   c2.fillStyle = '#0d47a1'; c2.fillRect(0,0,64,64);
@@ -152,44 +286,116 @@ function createTextures() {
   c2.fillStyle = '#ffd600'; c2.beginPath(); c2.arc(52, 34, 3, 0, Math.PI*2); c2.fill();
   tex[2] = c2.getImageData(0,0,64,64).data;
 
+  // 3: Желтая дверь EXIT
   const w3 = document.createElement('canvas'); w3.width = 64; w3.height = 64;
   const c3 = w3.getContext('2d');
   c3.fillStyle = '#fdd835'; c3.fillRect(0,0,64,64);
-  c3.fillStyle = '#d50000'; c3.fillRect(12, 8, 40, 16);
-  c3.fillStyle = '#fff'; c3.font = 'bold 12px sans-serif'; c3.fillText('EXIT', 18, 20);
+  c3.fillStyle = '#d50000'; c3.fillRect(10, 8, 44, 16);
+  c3.fillStyle = '#fff'; c3.font = 'bold 12px sans-serif'; c3.fillText('EXIT', 17, 20);
   tex[3] = c3.getImageData(0,0,64,64).data;
 
+  // 4: Плакат Abbey Road на стене
   const w4 = document.createElement('canvas'); w4.width = 64; w4.height = 64;
   const c4 = w4.getContext('2d');
   c4.putImageData(new ImageData(new Uint8ClampedArray(tex[1]), 64, 64), 0, 0);
-  c4.fillStyle = '#29b6f6'; c4.fillRect(14, 14, 36, 36);
-  c4.fillStyle = '#000'; c4.fillRect(18, 20, 28, 3); c4.fillRect(18, 27, 22, 2); c4.fillRect(18, 33, 26, 2);
+  c4.fillStyle = '#29b6f6'; c4.fillRect(14, 12, 36, 40);
+  c4.fillStyle = '#fff'; c4.fillRect(16, 42, 32, 3); c4.fillRect(16, 47, 32, 3); // зебра
+  c4.fillStyle = '#000'; c4.fillRect(20, 26, 4, 15); c4.fillRect(27, 26, 4, 15); c4.fillRect(34, 26, 4, 15); c4.fillRect(41, 26, 4, 15);
   tex[4] = c4.getImageData(0,0,64,64).data;
 
-  const spRec = document.createElement('canvas'); spRec.width = 64; spRec.height = 64;
+  // Спрайт золотой пластинки (128x128)
+  const spRec = document.createElement('canvas'); spRec.width = 128; spRec.height = 128;
   const cr = spRec.getContext('2d');
-  cr.beginPath(); cr.arc(32, 34, 20, 0, Math.PI*2); cr.fillStyle = '#ffd600'; cr.fill();
-  cr.lineWidth = 3; cr.strokeStyle = '#ff6f00'; cr.stroke();
-  cr.beginPath(); cr.arc(32, 34, 7, 0, Math.PI*2); cr.fillStyle = '#d50000'; cr.fill();
+  cr.beginPath(); cr.arc(64, 68, 42, 0, Math.PI*2); cr.fillStyle = '#ffd600'; cr.fill();
+  cr.lineWidth = 5; cr.strokeStyle = '#ff6f00'; cr.stroke();
+  cr.beginPath(); cr.arc(64, 68, 30, 0, Math.PI*2); cr.lineWidth = 2; cr.strokeStyle = '#fff59d'; cr.stroke();
+  cr.beginPath(); cr.arc(64, 68, 14, 0, Math.PI*2); cr.fillStyle = '#d50000'; cr.fill();
+  cr.beginPath(); cr.arc(64, 68, 4, 0, Math.PI*2); cr.fillStyle = '#000'; cr.fill();
   tex.record = spRec;
 
-  const spCh = document.createElement('canvas'); spCh.width = 64; spCh.height = 64;
+  // Детализированный спрайт Джона Леннона (128x128)
+  const spCh = document.createElement('canvas'); spCh.width = 128; spCh.height = 128;
   const cc = spCh.getContext('2d');
-  cc.fillStyle = '#1565c0'; cc.fillRect(24, 38, 6, 26); cc.fillRect(34, 38, 6, 26);
-  cc.fillStyle = '#212121'; cc.fillRect(20, 18, 24, 22);
-  cc.fillStyle = '#212121'; cc.fillRect(15, 18, 4, 20); cc.fillRect(45, 18, 4, 20);
-  cc.fillStyle = '#4e342e'; cc.fillRect(21, 2, 22, 16);
-  cc.fillStyle = '#ffccbc'; cc.fillRect(24, 5, 16, 12);
-  cc.strokeStyle = '#000'; cc.lineWidth = 1.5;
-  cc.beginPath(); cc.arc(28, 10, 3, 0, Math.PI*2); cc.stroke();
-  cc.beginPath(); cc.arc(36, 10, 3, 0, Math.PI*2); cc.stroke();
-  cc.fillStyle = '#d50000'; cc.fillRect(29, 14, 6, 2);
-  tex.chaser = spCh;
 
+  // Ботинки челси и узкие брюки
+  cc.fillStyle = '#111';
+  cc.fillRect(44, 118, 16, 10); cc.fillRect(68, 118, 16, 10);
+  cc.fillStyle = '#1a237e';
+  cc.fillRect(48, 76, 12, 42); cc.fillRect(68, 76, 12, 42);
+
+  // Вельветовый пиджак и рубашка с галстуком
+  cc.fillStyle = '#3e2723';
+  cc.fillRect(40, 38, 48, 40);
+  cc.fillStyle = '#fff';
+  cc.beginPath(); cc.moveTo(58, 38); cc.lineTo(70, 38); cc.lineTo(64, 58); cc.fill();
+  cc.fillStyle = '#b71c1c';
+  cc.fillRect(62, 42, 4, 16); // галстук
+  // Пуговицы и лацканы
+  cc.strokeStyle = '#5d4037'; cc.lineWidth = 2;
+  cc.beginPath(); cc.moveTo(56, 38); cc.lineTo(64, 60); cc.lineTo(72, 38); cc.stroke();
+
+  // Руки
+  cc.fillStyle = '#3e2723';
+  cc.fillRect(30, 40, 10, 34); cc.fillRect(88, 40, 10, 34);
+  cc.fillStyle = '#ffccbc';
+  cc.fillRect(31, 74, 8, 8); cc.fillRect(89, 74, 8, 8);
+
+  // Гитара Rickenbacker в руках (по диагонали)
+  cc.save();
+  cc.translate(64, 62);
+  cc.rotate(-0.28);
+  cc.fillStyle = '#212121';
+  cc.beginPath(); cc.ellipse(-12, 0, 18, 13, 0, 0, Math.PI*2); cc.fill();
+  cc.fillStyle = '#fff';
+  cc.beginPath(); cc.ellipse(-8, 2, 10, 7, 0, 0, Math.PI*2); cc.fill(); // пикгард
+  cc.fillStyle = '#5d4037';
+  cc.fillRect(4, -3, 34, 6); // гриф
+  cc.fillStyle = '#ffd600';
+  cc.fillRect(36, -5, 8, 10); // голова грифа
+  cc.restore();
+
+  // Длинные каштановые волосы с пробором и бакенбардами
+  cc.fillStyle = '#4e342e';
+  cc.beginPath();
+  cc.moveTo(42, 36); cc.lineTo(40, 12); cc.quadraticCurveTo(64, 0, 88, 12); cc.lineTo(86, 36);
+  cc.fill();
+
+  // Лицо
+  cc.fillStyle = '#ffccbc';
+  cc.beginPath();
+  cc.roundRect(48, 12, 32, 26, 8);
+  cc.fill();
+
+  // Челка и бакенбарды
+  cc.fillStyle = '#4e342e';
+  cc.beginPath();
+  cc.moveTo(48, 18); cc.lineTo(64, 10); cc.lineTo(80, 18); cc.lineTo(80, 12); cc.lineTo(48, 12);
+  cc.fill();
+  cc.fillRect(47, 18, 4, 12);
+  cc.fillRect(77, 18, 4, 12);
+
+  // Фирменные круглые очки (тишейды)
+  cc.strokeStyle = '#212121'; cc.lineWidth = 2;
+  cc.fillStyle = 'rgba(224, 247, 250, 0.55)';
+  cc.beginPath(); cc.arc(56, 23, 5.5, 0, Math.PI*2); cc.fill(); cc.stroke();
+  cc.beginPath(); cc.arc(72, 23, 5.5, 0, Math.PI*2); cc.fill(); cc.stroke();
+  cc.beginPath(); cc.moveTo(61.5, 23); cc.lineTo(66.5, 23); cc.stroke();
+  // Зрачки
+  cc.fillStyle = '#000';
+  cc.fillRect(55, 22, 2, 2); cc.fillRect(71, 22, 2, 2);
+
+  // Нос и строгий рот
+  cc.strokeStyle = '#d89a84'; cc.lineWidth = 1.5;
+  cc.beginPath(); cc.moveTo(64, 23); cc.lineTo(62, 29); cc.lineTo(65, 29); cc.stroke();
+  cc.fillStyle = '#b71c1c';
+  cc.fillRect(58, 33, 12, 2.5);
+
+  tex.chaser = spCh;
   return tex;
 }
 const textures = createTextures();
 
+// --- УПРАВЛЕНИЕ ---
 const stickZone = document.getElementById('stick-zone');
 const stickKnob = document.getElementById('stick-knob');
 let stickTouchId = null;
@@ -201,19 +407,14 @@ stickZone.addEventListener('touchstart', e => {
   stickTouchId = t.identifier;
   updateStick(t);
 });
-
 stickZone.addEventListener('touchmove', e => {
   e.preventDefault();
-  for (let t of e.changedTouches) {
-    if (t.identifier === stickTouchId) updateStick(t);
-  }
+  for (let t of e.changedTouches) if (t.identifier === stickTouchId) updateStick(t);
 });
-
 function resetStick(e) {
   for (let t of e.changedTouches) {
     if (t.identifier === stickTouchId) {
-      stickTouchId = null;
-      joyX = 0; joyY = 0;
+      stickTouchId = null; joyX = 0; joyY = 0;
       stickKnob.style.transform = 'translate(0px, 0px)';
     }
   }
@@ -225,46 +426,33 @@ function updateStick(touch) {
   const rect = stickZone.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  const maxR = 40;
-  let dx = touch.clientX - cx;
-  let dy = touch.clientY - cy;
+  const maxR = 38;
+  let dx = touch.clientX - cx, dy = touch.clientY - cy;
   const dist = Math.hypot(dx, dy);
-  if (dist > maxR) {
-    dx = (dx / dist) * maxR;
-    dy = (dy / dist) * maxR;
-  }
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
   stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  joyX = dx / maxR;
-  joyY = dy / maxR;
+  joyX = dx / maxR; joyY = dy / maxR;
 }
 
-let lookTouchId = null;
-let lastLookX = 0;
-
+let lookTouchId = null, lastLookX = 0;
 canvas.addEventListener('touchstart', e => {
   for (let t of e.changedTouches) {
     if (lookTouchId === null && t.identifier !== stickTouchId) {
-      lookTouchId = t.identifier;
-      lastLookX = t.clientX;
+      lookTouchId = t.identifier; lastLookX = t.clientX;
     }
   }
 });
-
 canvas.addEventListener('touchmove', e => {
   e.preventDefault();
   for (let t of e.changedTouches) {
     if (t.identifier === lookTouchId) {
-      const deltaX = t.clientX - lastLookX;
+      player.dir += (t.clientX - lastLookX) * 0.007;
       lastLookX = t.clientX;
-      player.dir += deltaX * 0.0075;
     }
   }
 });
-
 function resetLook(e) {
-  for (let t of e.changedTouches) {
-    if (t.identifier === lookTouchId) lookTouchId = null;
-  }
+  for (let t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
 }
 canvas.addEventListener('touchend', resetLook);
 canvas.addEventListener('touchcancel', resetLook);
@@ -274,13 +462,47 @@ const runBtn = document.getElementById('run-btn');
 runBtn.addEventListener('touchstart', e => { e.preventDefault(); isRunning = true; });
 runBtn.addEventListener('touchend', e => { e.preventDefault(); isRunning = false; });
 
-const questionsBank = [
-  { q: "На какой улице находится знаменитый переход?", a: ["Abbey Road", "Penny Lane", "Baker Street"], ok: 0 },
-  { q: "Какого цвета была субмарина в песне 1966 года?", a: ["Синяя", "Желтая", "Красная"], ok: 1 },
-  { q: "Кто играл на ударных в основном составе?", a: ["Пит Бест", "Ринго Старр", "Джордж Мартин"], ok: 1 },
-  { q: "Продолжите: 'All you need is...'", a: ["Money", "Love", "Rock"], ok: 1 },
-  { q: "Из какого города родом The Beatles?", a: ["Манчестер", "Лондон", "Ливерпуль"], ok: 2 }
+// --- БОЛЬШАЯ БАЗА ВОПРОСОВ ПО THE BEATLES (30 ВОПРОСОВ БЕЗ ПОВТОРОВ) ---
+const allQuestions = [
+  { q: "На какой улице в Лондоне находится переход с обложки 1969 года?", a: ["Abbey Road", "Penny Lane", "Carnaby Street"], ok: 0 },
+  { q: "Какого цвета была подводная лодка в песне 1966 года?", a: ["Синяя", "Желтая", "Красная"], ok: 1 },
+  { q: "Кто играл на ударных в классическом составе The Beatles?", a: ["Пит Бест", "Ринго Старр", "Джордж Мартин"], ok: 1 },
+  { q: "Продолжите строчку: 'All you need is...'", a: ["Money", "Love", "Music"], ok: 1 },
+  { q: "Из какого английского города родом участники группы?", a: ["Манчестер", "Лондон", "Ливерпуль"], ok: 2 },
+  { q: "Кого называли «пятым битлом» и главным продюсером группы?", a: ["Брайан Эпстайн", "Джордж Мартин", "Билли Престон"], ok: 1 },
+  { q: "На крыше какого здания прошел последний живой концерт группы в 1969 году?", a: ["Apple Corps", "Букингемский дворец", "Клуб Cavern"], ok: 0 },
+  { q: "Какой альбом вышел в 1967 году с яркой обложкой из множества знаменитостей?", a: ["Revolver", "Sgt. Pepper's Lonely Hearts Club Band", "Rubber Soul"], ok: 1 },
+  { q: "Кто из участников группы был левшой и играл на перевернутой бас-гитаре?", a: ["Пол Маккартни", "Джордж Харрисон", "Джон Леннон"], ok: 0 },
+  { q: "Какая песня начинается со знаменитого аккорда на рояле в финале Sgt. Pepper?", a: ["A Day in the Life", "Lucy in the Sky", "Help!"], ok: 0 },
+  { q: "Как назывался первый художественный фильм с участием The Beatles (1964)?", a: ["Yellow Submarine", "A Hard Day's Night", "Magical Mystery Tour"], ok: 1 },
+  { q: "Кто написал легендарную песню 'Yesterday'?", a: ["Джон Леннон", "Пол Маккартни", "Джордж Харрисон"], ok: 1 },
+  { q: "Какой инструмент Джордж Харрисон впервые использовал в песне 'Norwegian Wood'?", a: ["Ситар", "Саксофон", "Банжо"], ok: 0 },
+  { q: "Какой альбом The Beatles неофициально называют «Белым альбомом»?", a: ["The Beatles (1968)", "Let It Be (1970)", "Please Please Me (1963)"], ok: 0 },
+  { q: "Как назывался ливерпульский клуб, где группа выступила почти 300 раз?", a: ["The Cavern Club", "The Marquee", "Star-Club"], ok: 0 },
+  { q: "Кому Пол Маккартни посвятил балладу 'Hey Jude'?", a: ["Джулиану Леннону", "Йоко Оно", "Линде Истман"], ok: 0 },
+  { q: "Какая песня стала первым синглом The Beatles в Великобритании в 1962 году?", a: ["Love Me Do", "She Loves You", "Twist and Shout"], ok: 0 },
+  { q: "Кто написал и спел песню 'Here Comes the Sun'?", a: ["Джордж Харрисон", "Ринго Старр", "Пол Маккартни"], ok: 0 },
+  { q: "Сколько студийных альбомов в британской дискографии выпустили The Beatles?", a: ["10", "12", "15"], ok: 1 },
+  { q: "Какой авангардный трек с повторяющейся фразой 'Number nine' вошел в Белый альбом?", a: ["Revolution 9", "Helter Skelter", "Blackbird"], ok: 0 },
+  { q: "Кто из участников группы носил круглые очки в тонкой оправе?", a: ["Джон Леннон", "Ринго Старр", "Пол Маккартни"], ok: 0 },
+  { q: "В каком городе Германии The Beatles оттачивали мастерство в 1960–1962 годах?", a: ["Берлин", "Гамбург", "Мюнхен"], ok: 1 },
+  { q: "Какая песня открывает альбом 'Abbey Road'?", a: ["Come Together", "Something", "Oh! Darling"], ok: 0 },
+  { q: "Кто исполнил ведущий вокал в песне 'With a Little Help from My Friends'?", a: ["Ринго Старр", "Джон Леннон", "Джордж Харрисон"], ok: 0 },
+  { q: "Как звали менеджера The Beatles, открывшего их в клубе Cavern?", a: ["Брайан Эпстайн", "Аллан Кляйн", "Мэл Эванс"], ok: 0 },
+  { q: "Какое рабочее название было у песни 'Yesterday' до написания текста?", a: ["Scrambled Eggs", "Sunny Day", "Lonely Road"], ok: 0 },
+  { q: "Какая песня звучала в первой в мире глобальной спутниковой телетрансляции Our World в 1967?", a: ["All You Need Is Love", "Hello, Goodbye", "Strawberry Fields Forever"], ok: 0 },
+  { q: "Кто из участников группы первым покинул The Beatles в 1969 году?", a: ["Джон Леннон", "Пол Маккартни", "Джордж Харрисон"], ok: 0 },
+  { q: "О какой улице в Ливерпуле поется в сингле 1967 года вместе со 'Strawberry Fields Forever'?", a: ["Penny Lane", "Abbey Road", "Eleanor Rigby"], ok: 0 },
+  { q: "Какой клавишник играл на электропиано во время концерта на крыше?", a: ["Билли Престон", "Эрик Клэптон", "Ники Хопкинс"], ok: 0 }
 ];
+
+let questionDeck = [];
+function getNextQuestion() {
+  if (questionDeck.length === 0) {
+    questionDeck = [...allQuestions].sort(() => Math.random() - 0.5);
+  }
+  return questionDeck.pop();
+}
 
 let quizStep = 0;
 function startQuiz() {
@@ -300,8 +522,8 @@ function renderQuizStep() {
 
   if (quizStep < 3) {
     header.classList.remove('glitch');
-    header.textContent = `ПЛАСТИНКА: ВОПРОС ${quizStep}/3`;
-    const item = questionsBank[Math.floor(Math.random() * questionsBank.length)];
+    header.textContent = `ПЛАСТИНКА ${score}/7 — ВОПРОС ${quizStep}/3`;
+    const item = getNextQuestion();
     qEl.textContent = item.q;
     item.a.forEach((ans, idx) => {
       const b = document.createElement('button');
@@ -311,7 +533,7 @@ function renderQuizStep() {
         if (idx !== item.ok) {
           angryLevel += 1;
           playSound('wrong');
-          document.getElementById('msg').textContent = "НЕВЕРНО! Джон разозлился!";
+          document.getElementById('msg').textContent = "НЕВЕРНО! Джон Леннон ускорился!";
         } else {
           playSound('pickup');
         }
@@ -323,7 +545,7 @@ function renderQuizStep() {
   } else {
     header.classList.add('glitch');
     header.textContent = "NUMBER NINE... NUMBER NINE...";
-    qEl.textContent = "REVOLUTION 9 + ████ ÷ 0 = ???";
+    qEl.textContent = "REVOLUTION 9 + █████ ÷ 0 = ???";
     ["999999", "ОШИБКА", "HELP!"].forEach(txt => {
       const b = document.createElement('button');
       b.className = 'ans-btn glitch';
@@ -333,13 +555,16 @@ function renderQuizStep() {
         playSound('wrong');
         document.getElementById('quiz-modal').style.display = 'none';
         gamePaused = false;
-        document.getElementById('msg').textContent = "СБОЙ ЗАПИСИ! ДЖОН ИДЕТ ПО КОРИДОРАМ!";
+        document.getElementById('msg').textContent = score >= 7
+          ? "ВСЕ 7 ПЛАСТИНОК СОБРАНЫ! БЕГИ К ЖЕЛТЫМ ВЫХОДАМ EXIT!"
+          : "СБОЙ ЗАПИСИ! СЛЕДИ ЗА ДЖОНОМ НА МИНИ-КАРТЕ!";
       };
       optsEl.appendChild(b);
     });
   }
 }
 
+// --- ПОИСК ПУТИ ПО КОРИДОРАМ (BFS) ---
 function getNextStepBFS(startX, startY, targetX, targetY) {
   const sx = Math.floor(startX), sy = Math.floor(startY);
   const tx = Math.floor(targetX), ty = Math.floor(targetY);
@@ -361,7 +586,6 @@ function getNextStepBFS(startX, startY, targetX, targetY) {
       const [nx, ny] = curr.split(',').map(Number);
       return { x: nx + 0.5, y: ny + 0.5 };
     }
-
     for (let [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
       const nx = cx + dx, ny = cy + dy;
       const key = `${nx},${ny}`;
@@ -375,20 +599,19 @@ function getNextStepBFS(startX, startY, targetX, targetY) {
   return { x: targetX, y: targetY };
 }
 
-let chaserTimer = 0;
-let chaserDashFrames = 0;
-let dashTarget = null;
+let chaserTimer = 0, chaserDashFrames = 0, dashTarget = null;
 let lastPlayerCell = `${Math.floor(player.x)},${Math.floor(player.y)}`;
 
 function triggerEnd(win) {
   gameOver = true;
+  if (bgmTimer) clearTimeout(bgmTimer);
   const modal = document.getElementById('end-modal');
   modal.style.display = 'flex';
   if (win) {
     modal.querySelector('.quiz-box').style.borderColor = '#00e676';
     document.getElementById('end-title').textContent = "ПОБЕДА!";
     document.getElementById('end-title').style.color = "#00e676";
-    document.getElementById('end-desc').textContent = "Ты собрал все 5 пластинок и сбежал из студии!";
+    document.getElementById('end-desc').textContent = "Ты собрал все 7 золотых пластинок и сбежал из студии Abbey Road!";
   } else {
     playSound('wrong');
   }
@@ -404,9 +627,9 @@ function update() {
   let currentSpeed = player.speed;
   if (isRunning && moving && player.stamina > 0) {
     currentSpeed *= 1.65;
-    player.stamina = Math.max(0, player.stamina - 0.55);
+    player.stamina = Math.max(0, player.stamina - 0.5);
   } else {
-    player.stamina = Math.min(100, player.stamina + 0.25);
+    player.stamina = Math.min(100, player.stamina + 0.28);
   }
   document.getElementById('stamina-bar').style.width = player.stamina + '%';
 
@@ -414,12 +637,10 @@ function update() {
     const cos = Math.cos(player.dir), sin = Math.sin(player.dir);
     const vx = (cos * forward - sin * strafe) * currentSpeed;
     const vy = (sin * forward + cos * strafe) * currentSpeed;
-
-    const nx = player.x + vx;
-    const ny = player.y + vy;
+    const nx = player.x + vx, ny = player.y + vy;
 
     const cellX = Math.floor(nx), cellY = Math.floor(ny);
-    if (map[cellY] && map[cellY][cellX] === 3 && score >= 5) {
+    if (map[cellY] && map[cellY][cellX] === 3 && score >= 7) {
       triggerEnd(true);
       return;
     }
@@ -430,7 +651,7 @@ function update() {
     const curCell = `${Math.floor(player.x)},${Math.floor(player.y)}`;
     if (curCell !== lastPlayerCell) {
       lastPlayerCell = curCell;
-      if (map[Math.floor(player.y)][Math.floor(player.x)] === 2) playSound('door', 0.8);
+      if (map[Math.floor(player.y)][Math.floor(player.x)] === 2) playSound('door', 0.7);
     }
   }
 
@@ -438,63 +659,103 @@ function update() {
     if (!sp.active) return;
     const dist = Math.hypot(player.x - sp.x, player.y - sp.y);
 
-    if (sp.type === 'record' && dist < 0.65) {
+    if (sp.type === 'record' && dist < 0.7) {
       sp.active = false;
       score++;
       document.getElementById('score').textContent = score;
       playSound('pickup');
-      if (score === 5) document.getElementById('msg').textContent = "ВСЕ 5 ПЛАСТИНОК! БЕГИ К ЖЕЛТЫМ ДВЕРЯМ EXIT!";
       startQuiz();
     }
 
     if (sp.type === 'chaser' && angryLevel > 0) {
       chaserTimer++;
-      const interval = Math.max(22, 68 - angryLevel * 8);
-
+      const interval = Math.max(20, 66 - angryLevel * 7);
       if (chaserTimer >= interval) {
         chaserTimer = 0;
-        chaserDashFrames = 10;
+        chaserDashFrames = 11;
         dashTarget = getNextStepBFS(sp.x, sp.y, player.x, player.y);
-        const vol = Math.max(0.15, 1 - dist / 16);
+        const vol = Math.max(0.1, 1 - dist / 22);
         playSound('slap', vol);
       }
 
       if (chaserDashFrames > 0 && dashTarget) {
         chaserDashFrames--;
-        const dx = dashTarget.x - sp.x;
-        const dy = dashTarget.y - sp.y;
+        const dx = dashTarget.x - sp.x, dy = dashTarget.y - sp.y;
         const d = Math.hypot(dx, dy);
         if (d > 0.05) {
-          const step = Math.min(d, 0.075 + angryLevel * 0.012);
+          const step = Math.min(d, 0.08 + angryLevel * 0.011);
           sp.x += (dx / d) * step;
           sp.y += (dy / d) * step;
         }
       }
 
-      if (dist < 0.5) triggerEnd(false);
+      if (dist < 0.55) triggerEnd(false);
     }
   });
 }
 
-const zBuffer = new Array(W);
+// --- ОТРИСОВКА МИНИ-КАРТЫ ---
+function renderMinimap() {
+  const s = 4; // 24 * 4 = 96px
+  miniCtx.fillStyle = '#111';
+  miniCtx.fillRect(0, 0, 96, 96);
 
+  for (let y = 0; y < 24; y++) {
+    for (let x = 0; x < 24; x++) {
+      const cell = map[y][x];
+      if (cell === 1 || cell === 4) miniCtx.fillStyle = '#90a4ae';
+      else if (cell === 2) miniCtx.fillStyle = '#29b6f6';
+      else if (cell === 3) miniCtx.fillStyle = '#ffeb3b';
+      else continue;
+      miniCtx.fillRect(x * s, y * s, s, s);
+    }
+  }
+
+  sprites.forEach(sp => {
+    if (!sp.active) return;
+    miniCtx.fillStyle = sp.type === 'record' ? '#ffd600' : '#ff1744';
+    miniCtx.beginPath();
+    miniCtx.arc(sp.x * s, sp.y * s, sp.type === 'chaser' ? 3 : 2, 0, Math.PI * 2);
+    miniCtx.fill();
+  });
+
+  // Игрок и луч взгляда
+  miniCtx.fillStyle = '#00e676';
+  miniCtx.beginPath();
+  miniCtx.arc(player.x * s, player.y * s, 2.5, 0, Math.PI * 2);
+  miniCtx.fill();
+  miniCtx.strokeStyle = '#00e676';
+  miniCtx.lineWidth = 1.5;
+  miniCtx.beginPath();
+  miniCtx.moveTo(player.x * s, player.y * s);
+  miniCtx.lineTo((player.x + Math.cos(player.dir) * 2.2) * s, (player.y + Math.sin(player.dir) * 2.2) * s);
+  miniCtx.stroke();
+}
+
+// --- 3D РЕНДЕР С ПРАВИЛЬНЫМИ ПРОПОРЦИЯМИ (БЕЗ ПРИПЛЮСНУТОСТИ) ---
 function render() {
+  const zBuffer = new Array(W);
   ctx.fillStyle = '#cfd8dc'; ctx.fillRect(0, 0, W, H / 2);
   ctx.fillStyle = '#d7ccc8'; ctx.fillRect(0, H / 2, W, H / 2);
 
   const imgData = ctx.getImageData(0, 0, W, H);
   const data = imgData.data;
-  const fov = Math.PI / 3;
+
+  // Вектор камеры и плоскость проекции (сохраняют пропорции стен на любом экране)
+  const dirX = Math.cos(player.dir), dirY = Math.sin(player.dir);
+  const planeScale = 0.66 * (W / H) * 0.62;
+  const planeX = -dirY * planeScale;
+  const planeY = dirX * planeScale;
 
   for (let x = 0; x < W; x++) {
-    const rayAngle = (player.dir - fov / 2) + (x / W) * fov;
-    const rayDirX = Math.cos(rayAngle);
-    const rayDirY = Math.sin(rayAngle);
+    const cameraX = 2 * x / W - 1;
+    const rayDirX = dirX + planeX * cameraX;
+    const rayDirY = dirY + planeY * cameraX;
 
     let mapX = Math.floor(player.x);
     let mapY = Math.floor(player.y);
-    const deltaDistX = Math.abs(1 / rayDirX);
-    const deltaDistY = Math.abs(1 / rayDirY);
+    const deltaDistX = rayDirX === 0 ? 1e30 : Math.abs(1 / rayDirX);
+    const deltaDistY = rayDirY === 0 ? 1e30 : Math.abs(1 / rayDirY);
 
     let stepX, stepY, sideDistX, sideDistY;
     if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; }
@@ -536,20 +797,16 @@ function render() {
   }
   ctx.putImageData(imgData, 0, 0);
 
+  // Отрисовка спрайтов (128x128)
   const visibleSprites = sprites.filter(s => s.active).map(s => {
-    const dx = s.x - player.x;
-    const dy = s.y - player.y;
+    const dx = s.x - player.x, dy = s.y - player.y;
     return { ...s, dist: dx * dx + dy * dy, dx, dy };
   }).sort((a, b) => b.dist - a.dist);
-
-  const dirX = Math.cos(player.dir), dirY = Math.sin(player.dir);
-  const planeX = -dirY * Math.tan(fov / 2), planeY = dirX * Math.tan(fov / 2);
 
   visibleSprites.forEach(sp => {
     const invDet = 1.0 / (planeX * dirY - dirX * planeY);
     const transformX = invDet * (dirY * sp.dx - dirX * sp.dy);
     const transformY = invDet * (-planeY * sp.dx + planeX * sp.dy);
-
     if (transformY <= 0.1) return;
 
     const spriteScreenX = Math.floor((W / 2) * (1 + transformX / transformY));
@@ -560,11 +817,13 @@ function render() {
     const img = textures[sp.type];
     for (let stripe = drawStartX; stripe < drawStartX + spriteSize; stripe++) {
       if (stripe >= 0 && stripe < W && transformY < zBuffer[stripe]) {
-        const texX = Math.floor((stripe - drawStartX) * 64 / spriteSize);
-        ctx.drawImage(img, texX, 0, 1, 64, stripe, drawStartY, 1, spriteSize);
+        const texX = Math.floor((stripe - drawStartX) * 128 / spriteSize);
+        ctx.drawImage(img, texX, 0, 1, 128, stripe, drawStartY, 1, spriteSize);
       }
     }
   });
+
+  renderMinimap();
 }
 
 function loop() {
