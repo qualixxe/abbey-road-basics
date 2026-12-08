@@ -6,22 +6,31 @@
 <title>Abbey Road Basics</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Courier New', monospace; }
+  body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Comic Sans MS', 'Courier New', sans-serif; }
   canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-  
-  #hud { position: absolute; top: 12px; left: 12px; color: #ffeb3b; font-size: 18px; font-weight: bold; text-shadow: 2px 2px 0 #000; pointer-events: none; }
-  #msg { position: absolute; top: 45px; left: 12px; color: #ff5252; font-size: 15px; font-weight: bold; text-shadow: 2px 2px 0 #000; pointer-events: none; }
 
-  .controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
-  .pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 6px; pointer-events: auto; }
-  .btn { background: rgba(255, 255, 255, 0.2); border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 10px; color: #fff; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
-  .btn:active { background: rgba(255, 235, 59, 0.5); }
+  #top-left { position: absolute; top: 10px; left: 14px; color: #000; background: rgba(255,255,255,0.8); padding: 4px 10px; border-radius: 6px; font-size: 20px; font-weight: bold; pointer-events: none; }
+  #msg { position: absolute; top: 48px; left: 14px; color: #ff1744; background: rgba(0,0,0,0.75); padding: 3px 8px; border-radius: 4px; font-size: 14px; font-weight: bold; pointer-events: none; }
 
-  #quiz-modal, #end-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.88); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff; text-align: center; z-index: 10; }
-  .quiz-box { background: #1a237e; border: 4px solid #ffeb3b; padding: 20px; border-radius: 8px; max-width: 420px; width: 100%; }
-  .quiz-title { color: #ffeb3b; font-size: 20px; margin-bottom: 10px; font-weight: bold; }
-  .quiz-q { font-size: 16px; margin-bottom: 16px; min-height: 44px; }
-  .ans-btn { display: block; width: 100%; padding: 12px; margin: 8px 0; background: #283593; border: 2px solid #fff; color: #fff; font-size: 15px; font-family: inherit; cursor: pointer; }
+  #inventory { position: absolute; top: 10px; right: 14px; display: flex; gap: 4px; pointer-events: none; }
+  .inv-slot { width: 42px; height: 42px; background: #fff; border: 3px solid #000; border-radius: 6px; }
+  .inv-slot.active { background: #ff1744; }
+
+  #stamina-wrap { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); width: 210px; height: 28px; background: #00c853; border: 3px solid #004d40; border-radius: 14px; padding: 3px; pointer-events: none; }
+  #stamina-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff3d00, #ffea00, #00e676); border-radius: 10px; transition: width 0.05s; }
+  #stamina-text { position: absolute; inset: 0; text-align: center; line-height: 22px; font-size: 12px; font-weight: bold; color: #000; letter-spacing: 1px; }
+
+  #stick-zone { position: absolute; bottom: 25px; left: 25px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.45); z-index: 5; }
+  #stick-knob { position: absolute; top: 40px; left: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,235,59,0.75); border: 2px solid #000; pointer-events: none; }
+
+  #run-btn { position: absolute; bottom: 35px; right: 25px; width: 74px; height: 74px; border-radius: 50%; background: rgba(255, 23, 68, 0.65); border: 3px solid #fff; color: #fff; font-weight: bold; font-size: 15px; display: flex; align-items: center; justify-content: center; z-index: 5; }
+  #run-btn:active { background: rgba(255, 235, 59, 0.9); color: #000; }
+
+  #quiz-modal, #end-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.88); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff; text-align: center; z-index: 20; }
+  .quiz-box { background: #1a237e; border: 4px solid #ffeb3b; padding: 18px; border-radius: 8px; max-width: 420px; width: 100%; }
+  .quiz-title { color: #ffeb3b; font-size: 19px; margin-bottom: 10px; font-weight: bold; }
+  .quiz-q { font-size: 16px; margin-bottom: 14px; min-height: 40px; }
+  .ans-btn { display: block; width: 100%; padding: 11px; margin: 7px 0; background: #283593; border: 2px solid #fff; color: #fff; font-size: 15px; font-family: inherit; }
   .ans-btn:active { background: #ffeb3b; color: #000; }
   .glitch { color: #ff1744; animation: shake 0.1s infinite; }
   @keyframes shake { 0% { transform: translate(2px, -1px); } 50% { transform: translate(-2px, 1px); } 100% { transform: translate(1px, 2px); } }
@@ -30,32 +39,37 @@
 <body>
 
 <canvas id="screen"></canvas>
-<div id="hud">Пластинки: <span id="score">0</span> / 5</div>
-<div id="msg">Собери все 5 золотых пластинок в студии Abbey Road!</div>
 
-<div class="controls">
-  <div class="pad">
-    <div></div><div class="btn" data-key="up">▲</div><div></div>
-    <div class="btn" data-key="left">◀</div><div class="btn" data-key="down">▼</div><div class="btn" data-key="right">▶</div>
-  </div>
-  <div class="pad" style="grid-template-columns: 75px; grid-template-rows: 75px; align-self: end;">
-    <div class="btn" data-key="run" style="font-size: 14px; border-color: #ffeb3b;">БЕГ</div>
-  </div>
+<div id="top-left"><span id="score">0</span>/5 Records</div>
+<div id="msg">Собери 5 пластинок в комнатах студии Abbey Road!</div>
+
+<div id="inventory">
+  <div class="inv-slot active"></div>
+  <div class="inv-slot"></div>
+  <div class="inv-slot"></div>
 </div>
+
+<div id="stamina-wrap">
+  <div id="stamina-bar"></div>
+  <div id="stamina-text">STAMINOMETER</div>
+</div>
+
+<div id="stick-zone"><div id="stick-knob"></div></div>
+<div id="run-btn">RUN</div>
 
 <div id="quiz-modal">
   <div class="quiz-box">
-    <div class="quiz-title" id="quiz-header">ВИКТОРИНА ABBEY ROAD (1/3)</div>
-    <div class="quiz-q" id="quiz-question">Вопрос</div>
+    <div class="quiz-title" id="quiz-header">ABBEY ROAD QUIZ</div>
+    <div class="quiz-q" id="quiz-question"></div>
     <div id="quiz-options"></div>
   </div>
 </div>
 
 <div id="end-modal">
   <div class="quiz-box" style="border-color: #ff1744;">
-    <div class="quiz-title" id="end-title" style="font-size: 26px;">ИГРА ОКОНЧЕНА</div>
-    <p id="end-desc">Джон догнал тебя за фальшивую ноту!</p>
-    <button class="ans-btn" onclick="location.reload()">НАЧАТЬ ЗАНОВО</button>
+    <div class="quiz-title" id="end-title" style="font-size: 26px;">GAME OVER</div>
+    <p id="end-desc">Джон поймал тебя за фальшивую ноту!</p>
+    <button class="ans-btn" onclick="location.reload()">ЗАНОВО</button>
   </div>
 </div>
 
@@ -66,30 +80,35 @@ const W = 320, H = 200;
 canvas.width = W; canvas.height = H;
 
 const map = [
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-  [1,0,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
-  [1,0,2,2,0,0,2,0,2,2,2,0,2,2,0,1],
-  [1,0,2,0,0,0,0,0,0,0,2,0,0,2,0,1],
-  [1,0,0,0,2,2,2,2,0,0,0,0,0,0,0,1],
-  [1,0,2,0,0,0,0,2,0,2,2,2,2,2,0,1],
-  [1,0,2,0,2,0,0,0,0,0,0,0,0,2,0,1],
-  [1,0,0,0,2,0,2,2,2,0,2,2,0,0,0,1],
-  [1,0,2,2,2,0,0,0,2,0,0,2,0,2,0,1],
-  [1,0,0,0,0,0,2,0,0,0,0,0,0,2,0,3],
-  [1,0,0,2,0,0,2,0,0,2,2,0,0,0,0,1],
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+  [1,1,1,1,1,1,1,1,3,3,1,1,1,1,1,1,1,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1],
+  [1,1,1,1,1,1,0,4,0,0,4,0,1,1,1,1,1,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,0,4,0,0,4,0,1,1,1,1,1,1],
+  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,1,1,1,1,1,0,4,0,0,4,0,1,1,1,1,1,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1],
+  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,3,3,1,1,1,1,1,1,1,1]
 ];
 
-const player = { x: 1.5, y: 1.5, dir: 0, speed: 0.045, rotSpeed: 0.045 };
-const keys = { up: false, down: false, left: false, right: false, run: false };
+const player = { x: 8.5, y: 15.5, dir: -Math.PI / 2, speed: 0.045, stamina: 100 };
 
 let sprites = [
-  { x: 3.5, y: 3.5, type: 'record', active: true },
-  { x: 14.5, y: 1.5, type: 'record', active: true },
-  { x: 6.5, y: 6.5, type: 'record', active: true },
-  { x: 1.5, y: 10.5, type: 'record', active: true },
-  { x: 12.5, y: 8.5, type: 'record', active: true },
-  { x: 13.5, y: 10.5, type: 'chaser', active: true }
+  { x: 2.5, y: 2.5, type: 'record', active: true },
+  { x: 15.5, y: 2.5, type: 'record', active: true },
+  { x: 2.5, y: 9.5, type: 'record', active: true },
+  { x: 15.5, y: 9.5, type: 'record', active: true },
+  { x: 2.5, y: 15.5, type: 'record', active: true },
+  { x: 8.5, y: 1.5, type: 'chaser', active: true }
 ];
 
 let score = 0;
@@ -97,13 +116,28 @@ let angryLevel = 0;
 let gamePaused = false;
 let gameOver = false;
 
+const sounds = {};
+['slap', 'pickup', 'wrong', 'door'].forEach(name => {
+  const a = new Audio(`sounds/${name}.wav`);
+  a.preload = 'auto';
+  sounds[name] = a;
+});
+
+function playSound(name, volume = 1.0) {
+  if (sounds[name]) {
+    const clone = sounds[name].cloneNode();
+    clone.volume = Math.min(1, Math.max(0, volume));
+    clone.play().catch(()=>{});
+  }
+}
+
 function createTextures() {
   const tex = {};
-  
+
   const w1 = document.createElement('canvas'); w1.width = 64; w1.height = 64;
   const c1 = w1.getContext('2d');
-  c1.fillStyle = '#4e342e'; c1.fillRect(0,0,64,64);
-  c1.fillStyle = '#6d4c41';
+  c1.fillStyle = '#cfd8dc'; c1.fillRect(0,0,64,64);
+  c1.fillStyle = '#eceff1';
   for(let y=0; y<64; y+=16) {
     let off = (y/16)%2 === 0 ? 0 : 16;
     for(let x=-16; x<64; x+=32) c1.fillRect(x+off+1, y+1, 30, 14);
@@ -112,60 +146,147 @@ function createTextures() {
 
   const w2 = document.createElement('canvas'); w2.width = 64; w2.height = 64;
   const c2 = w2.getContext('2d');
-  c2.fillStyle = '#1565c0'; c2.fillRect(0,0,64,64);
-  c2.fillStyle = '#0d47a1';
-  for(let y=4; y<64; y+=8) for(let x=4; x<64; x+=8) c2.fillRect(x,y,4,4);
-  c2.strokeStyle = '#ffeb3b'; c2.lineWidth = 2; c2.strokeRect(2,2,60,60);
+  c2.fillStyle = '#0d47a1'; c2.fillRect(0,0,64,64);
+  c2.strokeStyle = '#90caf9'; c2.lineWidth = 3; c2.strokeRect(4,4,56,56);
+  c2.fillStyle = '#bbdefb'; c2.fillRect(20,10,24,18);
+  c2.fillStyle = '#ffd600'; c2.beginPath(); c2.arc(52, 34, 3, 0, Math.PI*2); c2.fill();
   tex[2] = c2.getImageData(0,0,64,64).data;
 
   const w3 = document.createElement('canvas'); w3.width = 64; w3.height = 64;
   const c3 = w3.getContext('2d');
-  c3.fillStyle = '#2e7d32'; c3.fillRect(0,0,64,64);
-  c3.fillStyle = '#fff'; c3.font = 'bold 14px monospace'; c3.fillText('EXIT', 14, 36);
+  c3.fillStyle = '#fdd835'; c3.fillRect(0,0,64,64);
+  c3.fillStyle = '#d50000'; c3.fillRect(12, 8, 40, 16);
+  c3.fillStyle = '#fff'; c3.font = 'bold 12px sans-serif'; c3.fillText('EXIT', 18, 20);
   tex[3] = c3.getImageData(0,0,64,64).data;
+
+  const w4 = document.createElement('canvas'); w4.width = 64; w4.height = 64;
+  const c4 = w4.getContext('2d');
+  c4.putImageData(new ImageData(new Uint8ClampedArray(tex[1]), 64, 64), 0, 0);
+  c4.fillStyle = '#29b6f6'; c4.fillRect(14, 14, 36, 36);
+  c4.fillStyle = '#000'; c4.fillRect(18, 20, 28, 3); c4.fillRect(18, 27, 22, 2); c4.fillRect(18, 33, 26, 2);
+  tex[4] = c4.getImageData(0,0,64,64).data;
 
   const spRec = document.createElement('canvas'); spRec.width = 64; spRec.height = 64;
   const cr = spRec.getContext('2d');
-  cr.beginPath(); cr.arc(32, 32, 24, 0, Math.PI*2); cr.fillStyle = '#ffd600'; cr.fill();
+  cr.beginPath(); cr.arc(32, 34, 20, 0, Math.PI*2); cr.fillStyle = '#ffd600'; cr.fill();
   cr.lineWidth = 3; cr.strokeStyle = '#ff6f00'; cr.stroke();
-  cr.beginPath(); cr.arc(32, 32, 8, 0, Math.PI*2); cr.fillStyle = '#d50000'; cr.fill();
-  cr.beginPath(); cr.arc(32, 32, 3, 0, Math.PI*2); cr.fillStyle = '#000'; cr.fill();
+  cr.beginPath(); cr.arc(32, 34, 7, 0, Math.PI*2); cr.fillStyle = '#d50000'; cr.fill();
   tex.record = spRec;
 
   const spCh = document.createElement('canvas'); spCh.width = 64; spCh.height = 64;
   const cc = spCh.getContext('2d');
-  cc.fillStyle = '#212121'; cc.fillRect(18, 28, 28, 34);
-  cc.fillStyle = '#3e2723'; cc.fillRect(16, 6, 32, 26);
-  cc.fillStyle = '#ffccbc'; cc.fillRect(21, 10, 22, 18);
-  cc.strokeStyle = '#000'; cc.lineWidth = 2;
-  cc.beginPath(); cc.arc(27, 18, 4, 0, Math.PI*2); cc.stroke();
-  cc.beginPath(); cc.arc(37, 18, 4, 0, Math.PI*2); cc.stroke();
-  cc.beginPath(); cc.moveTo(31, 18); cc.lineTo(33, 18); cc.stroke();
-  cc.fillStyle = '#b71c1c'; cc.fillRect(27, 24, 10, 2);
-  cc.fillStyle = '#ff8f00'; cc.fillRect(10, 36, 44, 6);
+  cc.fillStyle = '#1565c0'; cc.fillRect(24, 38, 6, 26); cc.fillRect(34, 38, 6, 26);
+  cc.fillStyle = '#212121'; cc.fillRect(20, 18, 24, 22);
+  cc.fillStyle = '#212121'; cc.fillRect(15, 18, 4, 20); cc.fillRect(45, 18, 4, 20);
+  cc.fillStyle = '#4e342e'; cc.fillRect(21, 2, 22, 16);
+  cc.fillStyle = '#ffccbc'; cc.fillRect(24, 5, 16, 12);
+  cc.strokeStyle = '#000'; cc.lineWidth = 1.5;
+  cc.beginPath(); cc.arc(28, 10, 3, 0, Math.PI*2); cc.stroke();
+  cc.beginPath(); cc.arc(36, 10, 3, 0, Math.PI*2); cc.stroke();
+  cc.fillStyle = '#d50000'; cc.fillRect(29, 14, 6, 2);
   tex.chaser = spCh;
 
   return tex;
 }
 const textures = createTextures();
 
-document.querySelectorAll('.btn').forEach(btn => {
-  const k = btn.dataset.key;
-  btn.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
-  btn.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
+const stickZone = document.getElementById('stick-zone');
+const stickKnob = document.getElementById('stick-knob');
+let stickTouchId = null;
+let joyX = 0, joyY = 0;
+
+stickZone.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  stickTouchId = t.identifier;
+  updateStick(t);
 });
 
+stickZone.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (let t of e.changedTouches) {
+    if (t.identifier === stickTouchId) updateStick(t);
+  }
+});
+
+function resetStick(e) {
+  for (let t of e.changedTouches) {
+    if (t.identifier === stickTouchId) {
+      stickTouchId = null;
+      joyX = 0; joyY = 0;
+      stickKnob.style.transform = 'translate(0px, 0px)';
+    }
+  }
+}
+stickZone.addEventListener('touchend', resetStick);
+stickZone.addEventListener('touchcancel', resetStick);
+
+function updateStick(touch) {
+  const rect = stickZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = 40;
+  let dx = touch.clientX - cx;
+  let dy = touch.clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
+  }
+  stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyX = dx / maxR;
+  joyY = dy / maxR;
+}
+
+let lookTouchId = null;
+let lastLookX = 0;
+
+canvas.addEventListener('touchstart', e => {
+  for (let t of e.changedTouches) {
+    if (lookTouchId === null && t.identifier !== stickTouchId) {
+      lookTouchId = t.identifier;
+      lastLookX = t.clientX;
+    }
+  }
+});
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (let t of e.changedTouches) {
+    if (t.identifier === lookTouchId) {
+      const deltaX = t.clientX - lastLookX;
+      lastLookX = t.clientX;
+      player.dir += deltaX * 0.0075;
+    }
+  }
+});
+
+function resetLook(e) {
+  for (let t of e.changedTouches) {
+    if (t.identifier === lookTouchId) lookTouchId = null;
+  }
+}
+canvas.addEventListener('touchend', resetLook);
+canvas.addEventListener('touchcancel', resetLook);
+
+let isRunning = false;
+const runBtn = document.getElementById('run-btn');
+runBtn.addEventListener('touchstart', e => { e.preventDefault(); isRunning = true; });
+runBtn.addEventListener('touchend', e => { e.preventDefault(); isRunning = false; });
+
 const questionsBank = [
-  { q: "На какой улице в Лондоне находится знаменитый пешеходный переход?", a: ["Abbey Road", "Penny Lane", "Baker Street"], ok: 0 },
-  { q: "Какого цвета была подводная лодка в песне 1966 года?", a: ["Синяя", "Желтая", "Красная"], ok: 1 },
-  { q: "Кто играл на ударных в основном составе The Beatles?", a: ["Пит Бест", "Ринго Старр", "Джордж Мартин"], ok: 1 },
-  { q: "Продолжите строчку: 'All you need is...'", a: ["Money", "Love", "Rock"], ok: 1 },
-  { q: "Из какого города родом участники The Beatles?", a: ["Манчестер", "Лондон", "Ливерпуль"], ok: 2 }
+  { q: "На какой улице находится знаменитый переход?", a: ["Abbey Road", "Penny Lane", "Baker Street"], ok: 0 },
+  { q: "Какого цвета была субмарина в песне 1966 года?", a: ["Синяя", "Желтая", "Красная"], ok: 1 },
+  { q: "Кто играл на ударных в основном составе?", a: ["Пит Бест", "Ринго Старр", "Джордж Мартин"], ok: 1 },
+  { q: "Продолжите: 'All you need is...'", a: ["Money", "Love", "Rock"], ok: 1 },
+  { q: "Из какого города родом The Beatles?", a: ["Манчестер", "Лондон", "Ливерпуль"], ok: 2 }
 ];
 
 let quizStep = 0;
 function startQuiz() {
   gamePaused = true;
+  joyX = 0; joyY = 0; isRunning = false;
+  stickKnob.style.transform = 'translate(0px, 0px)';
   quizStep = 1;
   document.getElementById('quiz-modal').style.display = 'flex';
   renderQuizStep();
@@ -179,7 +300,7 @@ function renderQuizStep() {
 
   if (quizStep < 3) {
     header.classList.remove('glitch');
-    header.textContent = `ПЛАСТИНКА: ВОПРОС ${quizStep} / 3`;
+    header.textContent = `ПЛАСТИНКА: ВОПРОС ${quizStep}/3`;
     const item = questionsBank[Math.floor(Math.random() * questionsBank.length)];
     qEl.textContent = item.q;
     item.a.forEach((ans, idx) => {
@@ -188,8 +309,11 @@ function renderQuizStep() {
       b.textContent = ans;
       b.onclick = () => {
         if (idx !== item.ok) {
-          angryLevel += 0.015;
-          showNotice("НЕВЕРНО! Джон ускорился!");
+          angryLevel += 1;
+          playSound('wrong');
+          document.getElementById('msg').textContent = "НЕВЕРНО! Джон разозлился!";
+        } else {
+          playSound('pickup');
         }
         quizStep++;
         renderQuizStep();
@@ -199,91 +323,164 @@ function renderQuizStep() {
   } else {
     header.classList.add('glitch');
     header.textContent = "NUMBER NINE... NUMBER NINE...";
-    qEl.textContent = "СЛОЖИТЕ: Revolution 9 + █████ ÷ 0 = ???";
+    qEl.textContent = "REVOLUTION 9 + ████ ÷ 0 = ???";
     ["999999", "ОШИБКА", "HELP!"].forEach(txt => {
       const b = document.createElement('button');
       b.className = 'ans-btn glitch';
       b.textContent = txt;
       b.onclick = () => {
-        angryLevel += 0.022;
+        angryLevel += 1;
+        playSound('wrong');
         document.getElementById('quiz-modal').style.display = 'none';
         gamePaused = false;
-        showNotice("ОШИБКА ЗАПИСИ! БЕГИ ОТ ДЖОНА!");
+        document.getElementById('msg').textContent = "СБОЙ ЗАПИСИ! ДЖОН ИДЕТ ПО КОРИДОРАМ!";
       };
       optsEl.appendChild(b);
     });
   }
 }
 
-function showNotice(text) {
-  document.getElementById('msg').textContent = text;
+function getNextStepBFS(startX, startY, targetX, targetY) {
+  const sx = Math.floor(startX), sy = Math.floor(startY);
+  const tx = Math.floor(targetX), ty = Math.floor(targetY);
+  if (sx === tx && sy === ty) return { x: targetX, y: targetY };
+
+  const queue = [[sx, sy]];
+  const visited = new Set([`${sx},${sy}`]);
+  const parent = {};
+
+  while (queue.length > 0) {
+    const [cx, cy] = queue.shift();
+    if (cx === tx && cy === ty) {
+      let curr = `${tx},${ty}`;
+      let prev = parent[curr];
+      while (prev && prev !== `${sx},${sy}`) {
+        curr = prev;
+        prev = parent[curr];
+      }
+      const [nx, ny] = curr.split(',').map(Number);
+      return { x: nx + 0.5, y: ny + 0.5 };
+    }
+
+    for (let [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      const key = `${nx},${ny}`;
+      if (map[ny] && (map[ny][nx] === 0 || map[ny][nx] === 2) && !visited.has(key)) {
+        visited.add(key);
+        parent[key] = `${cx},${cy}`;
+        queue.push([nx, ny]);
+      }
+    }
+  }
+  return { x: targetX, y: targetY };
 }
+
+let chaserTimer = 0;
+let chaserDashFrames = 0;
+let dashTarget = null;
+let lastPlayerCell = `${Math.floor(player.x)},${Math.floor(player.y)}`;
 
 function triggerEnd(win) {
   gameOver = true;
   const modal = document.getElementById('end-modal');
-  const title = document.getElementById('end-title');
-  const desc = document.getElementById('end-desc');
   modal.style.display = 'flex';
   if (win) {
     modal.querySelector('.quiz-box').style.borderColor = '#00e676';
-    title.textContent = "ПОБЕДА!";
-    title.style.color = "#00e676";
-    desc.textContent = "Ты собрал все 5 золотых пластинок и покинул студию Abbey Road!";
+    document.getElementById('end-title').textContent = "ПОБЕДА!";
+    document.getElementById('end-title').style.color = "#00e676";
+    document.getElementById('end-desc').textContent = "Ты собрал все 5 пластинок и сбежал из студии!";
+  } else {
+    playSound('wrong');
   }
 }
-
-const zBuffer = new Array(W);
 
 function update() {
   if (gamePaused || gameOver) return;
 
-  const moveStep = keys.run ? player.speed * 1.65 : player.speed;
-  if (keys.left) player.dir -= player.rotSpeed;
-  if (keys.right) player.dir += player.rotSpeed;
+  const forward = -joyY;
+  const strafe = joyX;
+  const moving = Math.hypot(forward, strafe) > 0.1;
 
-  let nx = player.x, ny = player.y;
-  if (keys.up) { nx += Math.cos(player.dir) * moveStep; ny += Math.sin(player.dir) * moveStep; }
-  if (keys.down) { nx -= Math.cos(player.dir) * moveStep; ny -= Math.sin(player.dir) * moveStep; }
-
-  const cellX = Math.floor(nx), cellY = Math.floor(ny);
-  if (map[cellY] && map[cellY][cellX] === 3 && score >= 5) {
-    triggerEnd(true);
-    return;
+  let currentSpeed = player.speed;
+  if (isRunning && moving && player.stamina > 0) {
+    currentSpeed *= 1.65;
+    player.stamina = Math.max(0, player.stamina - 0.55);
+  } else {
+    player.stamina = Math.min(100, player.stamina + 0.25);
   }
+  document.getElementById('stamina-bar').style.width = player.stamina + '%';
 
-  if (map[Math.floor(player.y)][Math.floor(nx)] === 0) player.x = nx;
-  if (map[Math.floor(ny)][Math.floor(player.x)] === 0) player.y = ny;
+  if (moving) {
+    const cos = Math.cos(player.dir), sin = Math.sin(player.dir);
+    const vx = (cos * forward - sin * strafe) * currentSpeed;
+    const vy = (sin * forward + cos * strafe) * currentSpeed;
+
+    const nx = player.x + vx;
+    const ny = player.y + vy;
+
+    const cellX = Math.floor(nx), cellY = Math.floor(ny);
+    if (map[cellY] && map[cellY][cellX] === 3 && score >= 5) {
+      triggerEnd(true);
+      return;
+    }
+
+    if (map[Math.floor(player.y)][Math.floor(nx)] === 0 || map[Math.floor(player.y)][Math.floor(nx)] === 2) player.x = nx;
+    if (map[Math.floor(ny)][Math.floor(player.x)] === 0 || map[Math.floor(ny)][Math.floor(player.x)] === 2) player.y = ny;
+
+    const curCell = `${Math.floor(player.x)},${Math.floor(player.y)}`;
+    if (curCell !== lastPlayerCell) {
+      lastPlayerCell = curCell;
+      if (map[Math.floor(player.y)][Math.floor(player.x)] === 2) playSound('door', 0.8);
+    }
+  }
 
   sprites.forEach(sp => {
     if (!sp.active) return;
-    const dx = player.x - sp.x;
-    const dy = player.y - sp.y;
-    const dist = Math.hypot(dx, dy);
+    const dist = Math.hypot(player.x - sp.x, player.y - sp.y);
 
-    if (sp.type === 'record' && dist < 0.6) {
+    if (sp.type === 'record' && dist < 0.65) {
       sp.active = false;
       score++;
       document.getElementById('score').textContent = score;
-      if (score === 5) showNotice("ВСЕ ПЛАСТИНКИ СОБРАНЫ! ИЩИ ЗЕЛЕНЫЙ ВЫХОД!");
+      playSound('pickup');
+      if (score === 5) document.getElementById('msg').textContent = "ВСЕ 5 ПЛАСТИНОК! БЕГИ К ЖЕЛТЫМ ДВЕРЯМ EXIT!";
       startQuiz();
     }
 
     if (sp.type === 'chaser' && angryLevel > 0) {
-      const chaserSpeed = angryLevel;
-      const vx = (dx / dist) * chaserSpeed;
-      const vy = (dy / dist) * chaserSpeed;
-      if (map[Math.floor(sp.y)][Math.floor(sp.x + vx)] === 0) sp.x += vx;
-      if (map[Math.floor(sp.y + vy)][Math.floor(sp.x)] === 0) sp.y += vy;
+      chaserTimer++;
+      const interval = Math.max(22, 68 - angryLevel * 8);
 
-      if (dist < 0.45) triggerEnd(false);
+      if (chaserTimer >= interval) {
+        chaserTimer = 0;
+        chaserDashFrames = 10;
+        dashTarget = getNextStepBFS(sp.x, sp.y, player.x, player.y);
+        const vol = Math.max(0.15, 1 - dist / 16);
+        playSound('slap', vol);
+      }
+
+      if (chaserDashFrames > 0 && dashTarget) {
+        chaserDashFrames--;
+        const dx = dashTarget.x - sp.x;
+        const dy = dashTarget.y - sp.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.05) {
+          const step = Math.min(d, 0.075 + angryLevel * 0.012);
+          sp.x += (dx / d) * step;
+          sp.y += (dy / d) * step;
+        }
+      }
+
+      if (dist < 0.5) triggerEnd(false);
     }
   });
 }
 
+const zBuffer = new Array(W);
+
 function render() {
-  ctx.fillStyle = '#263238'; ctx.fillRect(0, 0, W, H / 2);
-  ctx.fillStyle = '#37474f'; ctx.fillRect(0, H / 2, W, H / 2);
+  ctx.fillStyle = '#cfd8dc'; ctx.fillRect(0, 0, W, H / 2);
+  ctx.fillStyle = '#d7ccc8'; ctx.fillRect(0, H / 2, W, H / 2);
 
   const imgData = ctx.getImageData(0, 0, W, H);
   const data = imgData.data;
@@ -323,8 +520,8 @@ function render() {
     wallX -= Math.floor(wallX);
     let texX = Math.floor(wallX * 64);
 
-    const tex = textures[hit];
-    const shade = side === 1 ? 0.75 : 1.0;
+    const tex = textures[hit] || textures[1];
+    const shade = side === 1 ? 0.82 : 1.0;
 
     for (let y = drawStart; y < drawEnd; y++) {
       const d = y - H / 2 + lineHeight / 2;
